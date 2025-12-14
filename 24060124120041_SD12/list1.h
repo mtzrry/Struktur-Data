@@ -5,30 +5,28 @@
 #ifndef list1_H
 #define list1_H
 
+// DEFINISI BOOLEAN DI SINI
+typedef enum {false,true} boolean;
+
 /* pendefinisian macro */
 #define NIL      NULL
 #define First(L) (L).First 
 #define info(P)  (P)->info
 #define next(P)  (P)->next 
 
-typedef enum {false,true} boolean;
-/* typedef infotype = character */
-/* typedef infotype = character */
-typedef char infotype; /* elemen bertipe character */
+// DEFINISI INFOTYPE (DATA LIST)
+typedef char infotype; 
 /* typedef address = pointer to Elm */
-/* Representasi address dengan pointer */
 typedef struct tElm * address; 
-/* typedef Elm =< info:infotype, next:address > */
 typedef struct tElm 
 { infotype info;
   address next;
 } Elm;
-/* typedef List1 =< First:address>*/
 typedef struct { address First; } List1;
 
-/* PROTOTYPE */
-/**************** OPERATOR ALOKASI ****************/
-/****************** Manajemen Memori ******************/
+// /* PROTOTYPE */
+// /**************** OPERATOR ALOKASI ****************/
+// /****************** Manajemen Memori ******************/
 /* Function Alokasi(E:infotype)->address
 {mengembalikan alamat elemen E bila berhasil, Nil bila gagal} */
 address Alokasi(infotype E); //representasi fisik fungsi
@@ -56,7 +54,7 @@ void CreateList (List1 *L);
 /*procedure PrintList(input L:List1)
 {I.S. L terdefinisi; F.S. :-}
 {Proses: menampilkan info semua elemen list L} */
-void PrintList(List1 L);
+void PrintList(List1 L) ;
 
 /*function NbElm(L:List1) --> integer
 { menghitung banyaknya elemen list L} */

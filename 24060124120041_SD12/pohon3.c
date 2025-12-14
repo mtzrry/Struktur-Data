@@ -1,4 +1,31 @@
+/* File : pohon3.c */
+/* Deskripsi : Realisasi ADT bintree3 berkait dengan representasi fisik pointer */
+/* NIM & Nama : 24060124120041/Nawaal Hanif Mumtaz A.*/
+/* Tanggal : 11 Desember 2025 */
+
 #include "pohon3.h"
+
+/************************ PROTOTYPE ************************/
+/********** PEMBUATAN POHON BARU ***********/
+/* function Tree3 (A:bintree3, X:infotype, V:boolean, kiri:bintree3, kanan:bintree3)-> bintree3
+{ Menghasilkan sebuah pohon biner dari Akar, Left, dan Right, jika alokasi berhasil, atau pohon kosong (Nil) jika alokasi gagal }*/
+bintree3 Tree3 (bintree3 A, infotype X, boolean V, bintree3 kiri, bintree3 kanan) {
+   //Kamus Lokal
+   bintree3 P;
+   //Algoritma
+   P = (bintree3) malloc (sizeof (node3));
+   if (P != NIL) { /* Alokasi berhasil */
+      info(P) = X;
+      parent(P) = A;
+      visited(P) = V;
+      left(P) = kiri;
+      right(P) = kanan;
+   } else { /* Alokasi gagal */
+      P = NIL;
+   }
+   return P;
+}
+
 /* penelusuran */
 /* procedure printDFS( input P:bintree3)
 {mencetak node-node P dari elemen terkiri mendalam baru ke kanan} */
@@ -232,125 +259,130 @@ int CountLevelT (bintree3 P, int T) {
 
 // /*********** SOAL TAMBAHAN, DIKERJAKAN BILA LUANG *****************/
 
-// /*** operator khusus LIST1 ***/
-// //printList sudah ADA di list1.h
-// /****************** TEST LIST KOSONG ******************/
-// /* function IsEmptyList(L:List1) --> boolean 
-//    {mengembalikan true bila list L kosong} */
-// boolean IsEmptyList (List1 L) {
-// 	//Kamus Lokal
-// 	//Algoritma
-// 	return (First(L) == NIL) && (next(First(L)) == NIL);
-// }
+/*procedure Pconcat( input/output Asli:list1, input Tambahan:list1) */
+/*{I.S:- ; F.S: list Asli berubah karena disambung list Tambahan}*/
+/*{menyambung list Tambahan ke belakang list Asli}*/
+void Pconcat (List1 *Asli, List1 Tambahan) {
+    address P;
+    
+    if (IsEmptyList(Tambahan)) {
+        return;
+    }
+    
+    if (IsEmptyList(*Asli)) {
+        First(*Asli) = First(Tambahan);
+    } else {
+        P = First(*Asli);
+        while (next(P) != NIL) {
+            P = next(P);
+        }
+        next(P) = First(Tambahan);
+    }
+}
 
-// /*procedure Pconcat( input/output Asli:list1, input Tambahan:list1) */
-// /*{I.S:- ; F.S: list Asli berubah karena disambung list Tambahan}*/
-// /*{menyambung list Tambahan ke belakang list Asli}*/
-// void Pconcat (List1 *Asli, List1 Tambahan) {
-//    //Kamus Lokal
-//    address P;
-//    //Algoritma
-//    if (IsEmptyList(*Asli)) {
-//       First(*Asli) = First(Tambahan);
-//    } else {
-//       P = First(*Asli);
-//       while (next(P) != NIL) {
-//          P = next(P);
-//       }
-//       next(P) = First(Tambahan);
-//    }
-// }
+/*function fconcat( Asli:list1, Tambahan:list1) -> list1 */
+/*{membentuk list Baru hasil penyambungan list Tambahan ke belakang list Asli}*/
+/*{periksa dampaknya, list Asli tidak boleh berubah }*/
+List1 Fconcat (List1 Asli, List1 Tambahan) {
+    List1 L;
+    address P;
+    
+    CreateList(&L);
 
-// /*function fconcat( Asli:list1, Tambahan:list1) -> list1 */
-// /*{membentuk list Baru hasil penyambungan list Tambahan ke belakang list Asli}*/
-// /*{periksa dampaknya, list Asli tidak boleh berubah }*/
-// List1 Fconcat (List1 Asli, List1 Tambahan) {
-//    //Kamus Lokal
-//    List1 L;
-//    //Algoritma
-//    CreateList(&L);
-//    Pconcat(&L, Asli);
-//    Pconcat(&L, Tambahan);
-//    return L;
-// }
+    // Salin Asli
+    P = First(Asli);
+    while (P != NIL) {
+        InsertVLast(&L, info(P)); // Asumsi InsertVLast melakukan alokasi node baru
+        P = next(P);
+    }
+    P = First(Tambahan);
+    while (P != NIL) {
+        InsertVLast(&L, info(P)); // Asumsi InsertVLast melakukan alokasi node baru
+        P = next(P);
+    }
 
-// /*** LINEARISASI POHON ***/
-// /*function linearPrefix(P:bintree3) -> list1
-// {menghasilkan list node dari P terurut prefix akar,kiri,kanan}*/
-// List1 LinearPrefix (bintree3 P) {
-//    //Kamus Lokal
-//    List1 L1, L2, L3, L;
-//    //Algoritma
-//    CreateList(&L);
-//    if (P != NIL) {
-//       InsertVLast(&L, info(P));
-//       L1 = LinearPrefix(left(P));
-//       L2 = LinearPrefix(right(P));
-//       Pconcat(&L, L1);
-//       Pconcat(&L, L2);
-//    }
-//    return L;
-// }
+    return L;
+}
 
-// /*function linearPosfix(P:bintree3) -> list1
-// {menghasilkan list node dari P terurut posfix kiri,kanan,akar}*/
-// List1 LinearPosfix (bintree3 P) {
-//    //Kamus Lokal
-//    List1 L1, L2, L3, L;
-//    //Algoritma
-//    CreateList(&L);
-//    if (P != NIL) {
-//       L1 = LinearPosfix(left(P));
-//       L2 = LinearPosfix(right(P));
-//       Pconcat(&L, L1);
-//       Pconcat(&L, L2);
-//       InsertVLast(&L, info(P));
-//    }
-//    return L;
-// }
+/*function linearPrefix(P:bintree3) -> list1
+{menghasilkan list node dari P terurut prefix akar,kiri,kanan}*/
+List1 LinearPrefix (bintree3 P) {
+    List1 L1, L2, L;
+    
+    CreateList(&L);
+    if (P != NIL) {
+        InsertVLast(&L, info(P));
+        
+        L1 = LinearPrefix(left(P));
+        Pconcat(&L, L1);
+        
+        L2 = LinearPrefix(right(P));
+        Pconcat(&L, L2);
+    }
+    return L;
+}
+//
 
-// /*function linearInfix(P:bintree3) -> list1
-// {menghasilkan list node dari P terurut infix kiri,akar,kanan}*/
-// List1 LinearInfix (bintree3 P) {
-//    //Kamus Lokal
-//    List1 L1, L2, L3, L;
-//    //Algoritma
-//    CreateList(&L);
-//    if (P != NIL) {
-//       L1 = LinearInfix(left(P));
-//       Pconcat(&L, L1);
-//       InsertVLast(&L, info(P));
-//       L2 = LinearInfix(right(P));
-//       Pconcat(&L, L2);
-//    }
-//    return L;
-// }
+/*function linearPosfix(P:bintree3) -> list1
+{menghasilkan list node dari P terurut posfix kiri,kanan,akar}*/
+List1 LinearPosfix (bintree3 P) {
+    List1 L1, L2, L;
+    
+    CreateList(&L);
+    if (P != NIL) {
+        L1 = LinearPosfix(left(P));
+        Pconcat(&L, L1);
+        
+        L2 = LinearPosfix(right(P));
+        Pconcat(&L, L2);
+        
+        InsertVLast(&L, info(P));
+    }
+    return L;
+}
+
+/*function linearInfix(P:bintree3) -> list1
+{menghasilkan list node dari P terurut infix kiri,akar,kanan}*/
+List1 LinearInfix (bintree3 P) {
+    List1 L1, L2, L;
+    
+    CreateList(&L);
+    if (P != NIL) {
+        L1 = LinearInfix(left(P));
+        Pconcat(&L, L1);
+        
+        InsertVLast(&L, info(P));
+        
+        L2 = LinearInfix(right(P));
+        Pconcat(&L, L2);
+    }
+    return L;
+}
 
 /*function linearBreadthFS(P:bintree3) -> list1
 {menghasilkan list node dari P terurut level/tingkat}*/
 List1 LinearBreadthFS (bintree3 P){
-   // //Kamus Lokal
-   // List1 L;
-   // List1 Q;
-   // address A;
-   // bintree3 node;
-   // //Algoritma
-   // CreateList(&L);
-   // if (P == NIL) return L;
-   // CreateList(&Q);
-   // InsertVLast(&Q, P);
-   // while (!IsEmptyList(Q)) {
-   //    A = First(Q);
-   //    node = Info(A);
-   //    DelVFirst(&Q, &node);
-   //    InsertVLast(&L, info(node));
-
-   //    if (left(node) != NIL) {
-   //       InsertVLast(&Q, left(node));
-   //    }
-   //    if (right(node) != NIL) {
-   //       InsertVLast(&Q, right(node));
-   //    }
-   // }
-   // return L;
+    List1 L;
+    List1 Q; 
+    bintree3 node;
+    
+    CreateList(&L);
+    if (P == NIL) return L;
+    
+    CreateList(&Q);
+    InsertVLast(&Q, (infotype)P); 
+    
+    while (!IsEmptyList(Q)) {
+        infotype temp_val;
+        DeleteVFirst(&Q, &temp_val); 
+        node = (bintree3)temp_val; 
+        InsertVLast(&L, info(node)); 
+        if (left(node) != NIL) {
+            InsertVLast(&Q, (infotype)left(node));
+        }
+        if (right(node) != NIL) {
+            InsertVLast(&Q, (infotype)right(node));
+        }
+    }
+    return L;
 }

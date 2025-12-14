@@ -6,8 +6,8 @@
 #define pohon3_H
 #include <stdio.h>
 #include <stdlib.h> 
+#include "list1.h"
 
-#include "list1.h" /* ambil dari hasil kerja praktikum 7 */
 
 #define NIL NULL
 #define info(P)    (P)->info
@@ -16,8 +16,6 @@
 #define left(P)    (P)->left 
 #define right(P)   (P)->right 
 
-
-typedef char infotype; /* elemen bertipe character */
 /* typedef bintree3 = pointer to node3 */
 typedef struct tnode3* bintree3; /* Representasi bintree3 dengan pointer */
 /* typedef node3 =< parent:bintree3, info:infotype, 
@@ -35,22 +33,7 @@ typedef struct tnode3
 /********** PEMBUATAN POHON BARU ***********/
 /* function Tree3 (A:bintree3, X:infotype, V:boolean, kiri:bintree3, kanan:bintree3)-> bintree3
 { Menghasilkan sebuah pohon biner dari Akar, Left, dan Right, jika alokasi berhasil, atau pohon kosong (Nil) jika alokasi gagal }*/
-bintree3 Tree3 (bintree3 A, infotype X, boolean V, bintree3 kiri, bintree3 kanan) {
-   //Kamus Lokal
-   bintree3 P;
-   //Algoritma
-   P = (bintree3) malloc (sizeof (node3));
-   if (P != NIL) { /* Alokasi berhasil */
-      info(P) = X;
-      parent(P) = A;
-      visited(P) = V;
-      left(P) = kiri;
-      right(P) = kanan;
-   } else { /* Alokasi gagal */
-      P = NIL;
-   }
-   return P;
-}
+bintree3 Tree3 (bintree3 A, infotype X, boolean V, bintree3 kiri, bintree3 kanan) ;
 
 /* penelusuran */
 /* procedure printDFS( input P:bintree3)
