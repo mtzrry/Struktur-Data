@@ -1,0 +1,170 @@
+Kamus Lokal
+    konstanta quantum : integer <- 3
+    Q : Queue {Antrian proses, elemen bertipe Proses}
+    P1, P2, P3, P4, P5 : Proses {Variabel untuk 5 proses}
+    currentProses : Proses {Variabel sementara untuk proses yang sedang dieksekusi}
+    currentTime : integer <- 0 {Pencatat waktu simulasi global}
+    startTime : integer {Waktu mulai eksekusi untuk satu giliran}
+    executionTime : integer {Durasi eksekusi untuk satu giliran}
+    remainingBT : integer {Sisa Burst Time setelah eksekusi}
+Algoritma
+    // ------------ Inisialisasi ------------
+    output("Inisialisasi Proses...")
+    MakeProses(P1, 'A', 2)
+    MakeProses(P2, 'B', 5)
+    MakeProses(P3, 'C', 8)
+    MakeProses(P4, 'D', 4)
+    MakeProses(P5, 'E', 1)
+
+    CreateQueue(Q)
+    Enqueue(Q, P1)
+    Enqueue(Q, P2)
+    Enqueue(Q, P3)
+    Enqueue(Q, P4)
+    Enqueue(Q, P5)
+
+    output("Antrian Proses Awal:")
+    PrintQueue(Q)
+
+    // ------------ Simulasi Penjadwalan Round Robin ------------
+    output("Memulai Simulasi Algoritma Round Robin (Quantum = ", quantum, ")")
+
+    while not IsEmptyQueue(Q) do
+        // Ambil proses dari depan antrian
+        Dequeue(Q, currentProses)
+        
+        // Catat waktu mulai
+        startTime <- currentTime
+        
+        // Periksa apakah proses bisa selesai dalam satu quantum
+        if GetBurstTime(currentProses) <= quantum then
+            // Proses akan selesai di giliran ini
+            executionTime <- GetBurstTime(currentProses)
+            currentTime <- currentTime + executionTime
+            SetBurstTime(currentProses, 0)
+            output("Proses ", GetIDProses(currentProses), " dieksekusi dari ", startTime, " hingga ", currentTime, " (Selesai)")
+        else
+            // Proses belum selesai, hanya berjalan selama durasi quantum
+            executionTime <- quantum
+            currentTime <- currentTime + executionTime
+            remainingBT <- GetBurstTime(currentProses) - quantum
+            SetBurstTime(currentProses, remainingBT)
+            output("Proses ", GetIDProses(currentProses), " dieksekusi dari ", startTime, " hingga ", currentTime, " (Sisa BT: ", remainingBT, ")")
+            
+            // Masukkan kembali proses yang belum selesai ke belakang antrian
+            Enqueue(Q, currentProses)
+        endif
+    endwhile
+    output("Semua proses telah selesai dieksekusi.")
+
+
+Konstruktor
+Procedure MakeProses(input/output P:Proses, input ID:character, input BT:integer)
+{ I.S.: P sembarang, ID dan BT terdefinisi. }
+{ F.S.: P terdefinisi dengan P.IDProses berisi ID dan P.BurstTime berisi BT. }
+
+Kamus Lokal
+Algoritma
+    P.IDProses <- ID
+    P.BurstTime <- BT
+
+Selektor
+Function GetIDProses(input P:Proses) -> character
+{ Mengembalikan nilai dari atribut IDProses sebuah Proses P. }
+Kamus Lokal
+Algoritma
+    return P.IDProses
+
+Function GetBurstTime(input P:Proses) -> integer
+{ Mengembalikan nilai dari atribut BurstTime sebuah Proses P. }
+Kamus Lokal
+Algoritma
+    return P.BurstTime
+
+Mutator
+Procedure SetBurstTime(input/output P:Proses, input newBT:integer)
+{ I.S.: P terdefinisi, newBT terdefinisi. }
+{ F.S.: Nilai BurstTime dari P diubah menjadi newBT. }
+Kamus Lokal
+Algoritma
+    P.BurstTime <- newBT
+
+Initiator
+Procedure CreateQueue(input/output Q:Queue)
+{ I.S.: Q sembarang. }
+{ F.S.: Q terdefinisi sebagai antrian kosong dengan HEAD diinisialisasi ke 0 dan TAIL ke -1. }
+Kamus Lokal
+Algoritma
+    Q.HEAD <- 0
+    Q.TAIL <- -1
+
+Predikat
+Function IsEmptyQueue(input Q:Queue) -> boolean
+{ Mengembalikan true jika Q kosong (ditandai dengan TAIL = -1), dan false jika sebaliknya. }
+Kamus Lokal
+Algoritma
+    return (Q.TAIL = -1)
+
+Function IsFullQueue(input Q:Queue) -> boolean
+{ Mengembalikan true jika Q penuh (ditandai dengan TAIL telah mencapai indeks maksimal array), dan false jika sebaliknya. }
+Kamus Lokal
+Algoritma
+    return (Q.TAIL = MAX_QUEUE - 1)
+
+Mutator
+Procedure Enqueue(input/output Q:Queue, input P:Proses)
+{ I.S.: Q mungkin kosong, P terdefinisi. }
+{ F.S.: Elemen P ditambahkan sebagai elemen terakhir (TAIL) dari Q jika Q tidak penuh. Jika Q sebelumnya kosong, HEAD diatur. }
+Kamus Lokal
+Algoritma
+    if IsFullQueue(Q) then
+        output("Antrian Penuh!")
+    else
+        if IsEmptyQueue(Q) then
+            Q.HEAD <- 0
+        endif
+        Q.TAIL <- Q.TAIL + 1
+        Q.Tab[Q.TAIL] <- P
+    {endif}
+
+Procedure Dequeue(input/output Q:Queue, output P:Proses)
+{ I.S.: Q tidak boleh kosong. }
+{ F.S.: Elemen pertama (HEAD) dari Q diambil dan nilainya disimpan ke P. Elemen-elemen sisa di belakangnya digeser satu posisi ke depan. }
+Kamus Lokal
+i : integer
+Algoritma
+    if IsEmptyQueue(Q) then
+        output("Antrian Kosong!")
+    else
+        P <- Q.Tab[Q.HEAD]
+        
+        i traversal [Q.HEAD ... Q.TAIL - 1 ]
+            Q.Tab[i] <- Q.Tab[i+1]
+        endfor
+        
+        Q.TAIL <- Q.TAIL - 1
+        
+        if Q.TAIL = -1 then
+            Q.HEAD <- 0
+        {endif}
+    {endif}
+
+Operator
+Procedure PrintQueue(input Q:Queue)
+{ I.S.: Q terdefinisi. }
+{ F.S.: Semua elemen dalam Q ditampilkan ke layar dari HEAD hingga TAIL. Jika kosong, hanya menampilkan []. }
+Kamus Lokal
+i : integer
+Algoritma
+if IsEmptyQueue(Q) then
+    output("[]")
+else
+    output("[")
+    i traversal [Q.HEAD...Q.TAIL] 
+        output("('", Q.Tab[i].IDProses, "',", Q.Tab[i].BurstTime, ")")
+        if i < Q.TAIL then
+            output(", ")
+        endif
+    {end traversal}
+    output("]")
+{endif}
